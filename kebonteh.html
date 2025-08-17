@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#e6f2ff">
+  <title>KeboenTeh – Menu</title>
+  <style>
+    :root{
+      --bg:#e6f2ff;         /* biru muda */
+      --bg-2:#f7fbff;       /* putih kebiruan */
+      --ink:#083a59;        /* biru gelap teks */
+      --ink-soft:#3a6b89;
+      --accent:#2a80ff;     /* tombol/aksi */
+      --accent-2:#e9f2ff;
+      --ok:#17a34a;
+      --danger:#e23b3b;
+      --card:#ffffffcc;
+      --radius:14px;
+      --shadow:0 6px 22px rgba(8,58,89,.12);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg),#fff)}
+    .app{max-width:980px;margin-inline:auto;padding:14px 14px 100px}
+    header{
+      position:sticky;top:0;z-index:10;background:linear-gradient(180deg,var(--bg),var(--bg-2));
+      padding:16px 14px;border-bottom:1px solid #d8eafb;
+      display:flex;gap:12px;align-items:center;backdrop-filter:saturate(140%) blur(6px)
+    }
+    header h1{font-size:20px;line-height:1.2;margin:0}
+    .search{flex:1;position:relative}
+    .search input{
+      width:100%;padding:12px 40px 12px 12px;border:1px solid #cfe4fb;background:#fff;border-radius:12px;font-size:15px
+    }
+    .search .icon{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:16px;color:#6c8aa5}
+    .section{margin:16px 0;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);overflow:hidden;border:1px solid #d8eafb}
+    .section summary{
+      list-style:none;cursor:pointer;padding:14px 16px;background:var(--accent-2);font-weight:700;color:var(--ink);
+      display:flex;align-items:center;justify-content:space-between;font-size:16px
+    }
+    .section summary::-webkit-details-marker{display:none}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:12px}
+    .item{background:#fff;border:1px solid #e6eef8;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .item h3{font-size:15px;margin:0 0 2px 0}
+    .price{color:var(--ink-soft);font-size:14px}
+    .actions{margin-top:auto;display:flex;gap:8px;align-items:center}
+    button{
+      border:0;border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer
+    }
+    .btn{background:var(--accent);color:#fff}
+    .btn:active{scale:.98}
+    .btn-out{background:#f3f8ff;border:1px solid #cfe4fb;color:#2a5f96}
+    .chip{font-size:12px;background:#eef6ff;border:1px solid #d8eafb;border-radius:999px;padding:4px 8px}
+    /* Cart bar */
+    .cartbar{
+      position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:linear-gradient(180deg,transparent,rgba(230,242,255,.4)) , #fff;
+      border-top:1px solid #dfefff;display:flex;gap:10px;align-items:center;z-index:50
+    }
+    .cartbar .total{flex:1;font-weight:800}
+    .cartbar .undo{background:#fff;border:1px solid #d9ebff;color:#2a5f96}
+    .cartbar .open{background:var(--ok);color:#fff}
+    /* Drawer */
+    .drawer{
+      position:fixed;left:0;right:0;bottom:-100%;background:#fff;border-radius:18px 18px 0 0;
+      box-shadow:0 -16px 40px rgba(8,58,89,.18);transition:bottom .28s ease;z-index:60;max-height:78vh;display:flex;flex-direction:column
+    }
+    .drawer.open{bottom:0}
+    .drawer header{position:sticky;top:0;border-bottom:1px solid #eef4ff;background:#fff}
+    .list{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+    .row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1px solid #eaf2ff;border-radius:12px;padding:10px}
+    .row .meta{font-size:13px;color:#486c87}
+    .qty{display:flex;gap:8px;align-items:center}
+    .qty button{width:36px;height:36px;border-radius:10px}
+    .qty .minus{background:#fff;border:1px solid #dfefff}
+    .qty .plus{background:var(--accent);color:#fff}
+    .row .remove{background:#fff;border:1px solid #ffd9de;color:var(--danger)}
+    .footer{padding:12px 10px;border-top:1px solid #eef4ff;display:flex;gap:8px;align-items:center}
+    .pay{flex:1;background:var(--accent);color:#fff}
+    @media (min-width:960px){
+      header h1{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍹 KeboenTeh – Menu</h1>
+    <div class="search"><input id="q" placeholder="Cari menu… (misal: kopi, mango, mojito)"/><span class="icon">🔎</span></div>
+  </header>
+
+  <main class="app" id="app"></main>
+
+  <!-- Cart bar -->
+  <div class="cartbar" id="cartbar">
+    <div class="total" id="totalLabel">Cart kosong</div>
+    <button class="undo" id="undoBtn">↶ Undo</button>
+    <button class="open" id="openCart">Lihat Cart</button>
+  </div>
+
+  <!-- Drawer -->
+  <section class="drawer" id="drawer" aria-hidden="true">
+    <header>
+      <h2 style="margin:0;font-size:16px;padding:12px 10px;">🧺 Keranjang</h2>
+    </header>
+    <div class="list" id="cartList"></div>
+    <div class="footer">
+      <div id="grand" style="font-weight:800"></div>
+      <button class="pay" id="payBtn">Checkout</button>
+      <button class="undo" id="undoBtn2">↶ Undo</button>
+      <button class="btn-out" id="closeCart">Tutup</button>
+    </div>
+  </section>
+
+<script>
+/* ---------- DATA MENU (harga dalam rupiah) ---------- */
+const MENU = [
+  {cat:"Coffee Based", items:[
+    ["Americano (Hot/Ice)",21000],["Ice Latte",23000],
+    ["Kopi Susu Botan 500ml",65000],["Kopi Susu Botan 1L",125000],
+    ["Double/Hot Latte",25000],["Cappuccino",25000],["Cafe Mocha",26500],
+    ["Hazelnut Latte",26500],["Vanilla Latte",26500],["Caramel Macchiato",26500],
+    ["Japanese Latte",26500],["Brown Macchiato",28000],["Kopi Botan",22500],
+    ["Kopi Botan 1L",125000],["Kopi Botan Brown Sugar",23000],
+    ["Kopi Botan Brown Sugar 1L",125000],["Es Kopi Botan Regal",23000],
+    ["Kopi Botan Baileys",23000],["Kopi Botan Milo",23000],["Es Kopi Botan Kopyor",23000],
+    ["Es Kopi Botan Klepon",23000],["Es Kopi Botan Cincau",23000],["Es Kopi Botan Lotus",23000],
+    ["Baileys Ice Latte",23000]
+  ]},
+  {cat:"Non Coffee", items:[
+    ["Choco Classic Hot/Ice",26500],["Choco Mint",23500],
+    ["Matcha Latte",26500],["Red Velvet Latte",26500],
+    ["Taro Latte",26500],["Yakult Mango",23500]
+  ]},
+  {cat:"Extra (Optional)", items:[
+    ["Cream Cheese",7000],["Espresso Shot",6000],["Jelly",6000]
+  ]},
+  {cat:"Tea & Milk Tea Series", items:[
+    ["Black Tea",11000],["Blackcurrant Hi Tea",15000],["Lemon Hi Tea",15000],
+    ["Lychee Hi Tea",15000],["Lychee Jelly Hi Tea",17000],["Lemon Milk Tea",15000],
+    ["Lychee Milk Tea",15000],["Green Cheese Milk Tea",21500],["Caramel Macchiato Milk Tea",21500]
+  ]},
+  {cat:"Soya & Almond Series", items:[
+    ["Banana Soy Milkshake",19000],["Blueberry Soy Milkshake",19000],["Mango Soy Milkshake",19000],
+    ["Strawberry Soy Milkshake",19000],["Choco Soy",19000],["Mango + Almond",21000],
+    ["Banana + Almond",21000],["Avocado + Almond",21000],
+    ["Mango + Almond + Chia Seed",23000],["Strawberry + Almond + Chia Seed",23000]
+  ]},
+  {cat:"Kopyor Series", items:[
+    ["Bandrek Kopyor",16500],["Java Tea Kopyor",21500],["Mango Ice Kopyor",23500],["Rose Latte Kopyor",23500]
+  ]},
+  {cat:"Fruit Ice & Juice Series", items:[
+    ["Durian",21000],["Leci Buaya Ice",21000],["Green Tea Ice",21000],["Kolak Buah Ice",21000],
+    ["Sop Buah",21000],["Mango Juice",21000],["Alpukat Juice",21000],["Strawberry Juice",21000],
+    ["Jambu Juice",21000],["Mix Fruit Juice",23000],["Nanas + Jeruk Juice",23000],
+    ["Kiwi + Sirsak Juice",23000],["Nanas + Sirsak Juice",23000],["Sirsak + Kelapa Juice",23000],
+    ["Mangga + Kurma + Madu Juice",25000],["Mangga + Kurma + Soya Juice",25000],
+    ["Strawberry + Kurma + Madu Juice",25000],["Strawberry + Kurma + Soya Juice",25000]
+  ]},
+  {cat:"Wedang Hangat Series", items:[
+    ["Wedang Uwuh",15000],["Wedang Jahe",18000],["Wedang Jahe Sereh",18000],
+    ["Wedang Jahe Susu",18000],["Wedang Susu Sereh",18500],["Wedang Secang Sereh",18500],
+    ["Wedang Sereh Jeruk Nipis",18500],["Wedang Telang Sereh",18000],["Wedang Uwuh (lagi)",15000]
+  ]},
+  {cat:"Smoothies Series", items:[
+    ["Banana Smoothies",23000],["Blueberry Smoothies",23000],["Mango Smoothies",23000],
+    ["Strawberry Smoothies",23000],["Mix Berry Smoothies",25000],["Fresh Strawberry Smoothies",25000]
+  ]},
+  {cat:"Mocktail & Mojito Series", items:[
+    ["Central Java Mocktail",25000],["Milky Green Mocktail",25000],["Milky Berry Mocktail",25000],
+    ["Strawberry Mojito",25000],["Orange Mojito",25000]
+  ]},
+  {cat:"Booster Series", items:[
+    ["Ginger Booster, Sereh, Jeruk Nipis + Madu",18000],
+    ["Lemon Booster, Jeruk Nipis + Madu",18000],
+    ["Mix Booster (Semua Campuran)",18000],
+    ["Wedang Booster Jahe + Madu",18000],
+    ["Green Booster",18000]
+  ]},
+  {cat:"Minuman Lain-lain", items:[
+    ["Es Campur",15000],["Es Teler",15000],["Es Doger",15000],["Es Shanghai",15000],
+    ["Es Oyen",15000],["Es Podeng",15000],["Es Kacang Hijau",15000],["Dawet Ayu",13500],
+    ["Milo Hot/Ice",13500],["Ovaltine Hot/Ice",13500],["Mineral Water",9000]
+  ]}
+];
+
+/* ---------- HELPERS ---------- */
+const IDR = new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
+const $ = s=>document.querySelector(s);
+const app = $('#app');
+
+function renderMenu(list){
+  app.innerHTML='';
+  for(const sec of list){
+    const el = document.createElement('details');
+    el.className='section';
+    el.open = true;
+    el.innerHTML = `<summary>${sec.cat}<span class="chip">${sec.items.length} item</span></summary>
+                    <div class="grid"></div>`;
+    const grid = el.querySelector('.grid');
+    sec.items.forEach(([name,price])=>{
+      const card = document.createElement('article');
+      card.className='item';
+      card.innerHTML = `
+        <h3>${name}</h3>
+        <div class="price">${IDR.format(price)}</div>
+        <div class="actions">
+          <button class="btn add">+ Add</button>
+          <button class="btn-out less">−</button>
+          <span class="chip qtyView" data-name="${name}">Qty: 0</span>
+        </div>`;
+      card.querySelector('.add').onclick=()=> addToCart(name, price, +1);
+      card.querySelector('.less').onclick=()=> addToCart(name, price, -1);
+      grid.appendChild(card);
+    });
+    app.appendChild(el);
+  }
+}
+
+/* ---------- CART STATE + UNDO ---------- */
+let cart = loadCart();
+let undoStack = [];
+
+function pushUndo(){
+  undoStack.push(JSON.stringify(cart));
+  if(undoStack.length>20) undoStack.shift();
+}
+function undo(){
+  if(!undoStack.length) return;
+  cart = JSON.parse(undoStack.pop());
+  saveCart(); refresh();
+}
+
+function addToCart(name, price, delta=1){
+  pushUndo();
+  const key = name;
+  if(!cart[key]) cart[key] = {name, price, qty:0};
+  cart[key].qty = Math.max(0, cart[key].qty + delta);
+  if(cart[key].qty===0) delete cart[key];
+  saveCart(); refresh();
+}
+
+function changeQty(key, delta){
+  pushUndo();
+  if(!cart[key]) return;
+  cart[key].qty += delta;
+  if(cart[key].qty<=0) delete cart[key];
+  saveCart(); refresh();
+}
+
+function removeItem(key){
+  pushUndo();
+  delete cart[key];
+  saveCart(); refresh();
+}
+
+function loadCart(){
+  try{ return JSON.parse(localStorage.getItem('keboen.cart')||'{}'); }
+  catch{ return {}; }
+}
+function saveCart(){
+  localStorage.setItem('keboen.cart', JSON.stringify(cart));
+}
+
+/* ---------- RENDER CART ---------- */
+const cartbar = $('#cartbar');
+const totalLabel = $('#totalLabel');
+const drawer = $('#drawer');
+const cartList = $('#cartList');
+const grand = $('#grand');
+
+function refresh(){
+  // update qty badges on cards
+  document.querySelectorAll('.qtyView').forEach(b=>{
+    const key = b.dataset.name;
+    const qty = cart[key]?.qty || 0;
+    b.textContent = `Qty: ${qty}`;
+  });
+
+  // totals
+  const entries = Object.values(cart);
+  const sub = entries.reduce((s,i)=>s+i.price*i.qty,0);
+  totalLabel.textContent = entries.length ? `${entries.length} item • ${IDR.format(sub)}` : 'Cart kosong';
+
+  // cart list
+  cartList.innerHTML='';
+  if(!entries.length){
+    cartList.innerHTML = `<div style="padding:18px;color:#6b8aa7">Keranjang masih kosong. Tambahkan menu dulu ya 👋</div>`;
+  } else {
+    for(const it of entries){
+      const row = document.createElement('div');
+      row.className='row';
+      row.innerHTML = `
+        <div>
+          <div style="font-weight:700">${it.name}</div>
+          <div class="meta">${IDR.format(it.price)} • Subtotal: <b>${IDR.format(it.price*it.qty)}</b></div>
+        </div>
+        <div class="qty">
+          <button class="minus">−</button>
+          <div class="chip">x${it.qty}</div>
+          <button class="plus">＋</button>
+          <button class="remove">Hapus</button>
+        </div>`;
+      row.querySelector('.minus').onclick=()=>changeQty(it.name,-1);
+      row.querySelector('.plus').onclick=()=>changeQty(it.name,1);
+      row.querySelector('.remove').onclick=()=>removeItem(it.name);
+      cartList.appendChild(row);
+    }
+  }
+  grand.textContent = `Total: ${IDR.format(sub)}`;
+}
+
+function openDrawer(){drawer.classList.add('open');drawer.setAttribute('aria-hidden','false')}
+function closeDrawer(){drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true')}
+
+/* ---------- SEARCH ---------- */
+const baseData = JSON.parse(JSON.stringify(MENU));
+function applySearch(q){
+  if(!q){ renderMenu(baseData); refresh(); return; }
+  const f = q.toLowerCase();
+  const filtered = baseData.map(s=>({
+    cat:s.cat,
+    items:s.items.filter(([n])=>n.toLowerCase().includes(f))
+  })).filter(s=>s.items.length);
+  renderMenu(filtered.length?filtered:[{cat:"Hasil",items:[]}]);
+  refresh();
+}
+
+/* ---------- INIT ---------- */
+renderMenu(MENU);
+refresh();
+
+/* ---------- EVENTS ---------- */
+$('#openCart').onclick=openDrawer;
+$('#closeCart').onclick=closeDrawer;
+$('#payBtn').onclick=()=> alert('Simulasi checkout ✅\nTotal: '+grand.textContent.replace('Total: ',''));
+$('#undoBtn').onclick=undo;
+$('#undoBtn2').onclick=undo;
+
+let typing;
+$('#q').addEventListener('input', e=>{
+  clearTimeout(typing); typing=setTimeout(()=>applySearch(e.target.value.trim()), 120);
+});
+
+// swipe down to close drawer on iOS/Android
+let startY=null;
+drawer.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;},{passive:true});
+drawer.addEventListener('touchmove',e=>{
+  if(startY!==null){
+    const dy=e.touches[0].clientY-startY;
+    if(dy>80) closeDrawer();
+  }
+},{passive:true});
+
+</script>
+</body>
+</html>
